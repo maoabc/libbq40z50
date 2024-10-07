@@ -84,7 +84,8 @@ typedef enum {
 
 typedef struct smbus_ops {
     int8_t (*read_u16)(uint8_t addr, uint8_t reg, uint16_t *buf);
-    int8_t (*write_u16)(uint8_t addr, uint8_t reg, uint16_t val);
+
+    int8_t (*write)(uint8_t addr, uint8_t reg, uint8_t *val, uint8_t len);
 
     void (*delay_us)(uint32_t us);
 
