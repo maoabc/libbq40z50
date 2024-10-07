@@ -1,0 +1,117 @@
+
+#ifndef __BQ40Z50__
+#define __BQ40Z50__
+#include <stdint.h>
+
+#define BQ_DEFAULT_ADDR 0x16
+
+
+
+typedef enum {
+  SBS_CMD_MANUFACTURER_ACCESS = 0x00,
+  SBS_CMD_REMAINING_CAPACITY_ALARM = 0x01,
+  SBS_CMD_REMAINING_TIME_ALARM = 0x02,
+  SBS_CMD_BATTERY_MODE = 0x03,
+  SBS_CMD_AT_RATE = 0x04,
+  SBS_CMD_AT_RATE_TIME_TO_FULL = 0x05,
+  SBS_CMD_AT_RATE_TIME_TO_EMPTY = 0x06,
+  SBS_CMD_AT_RATE_OK = 0x07,
+  SBS_CMD_TEMPERATURE = 0x08,
+  SBS_CMD_VOLTAGE = 0x09,
+  SBS_CMD_CURRENT = 0x0A,
+  SBS_CMD_AVERAGE_CURRENT = 0x0B,
+  SBS_CMD_MAX_ERROR = 0x0C,
+  SBS_CMD_RELATIVE_STATE_OF_CHARGE = 0x0D,
+  SBS_CMD_ABSOLUTE_STATE_OF_CHARGE = 0x0E,
+  SBS_CMD_REMAINING_CAPACITY = 0x0F,
+  SBS_CMD_FULL_CHARGE_CAPACITY = 0x10,
+  SBS_CMD_RUN_TIME_TO_EMPTY = 0x11,
+  SBS_CMD_AVERAGE_TIME_TO_EMPTY = 0x12,
+  SBS_CMD_AVERAGE_TIME_TO_FULL = 0x13,
+  SBS_CMD_CHARGING_CURRENT = 0x14,
+  SBS_CMD_CHARGING_VOLTAGE = 0x15,
+  SBS_CMD_BATTERY_STATUS = 0x16,
+  SBS_CMD_CYCLE_COUNT = 0x17,
+  SBS_CMD_DESIGN_CAPACITY = 0x18,
+  SBS_CMD_DESIGN_VOLTAGE = 0x19,
+  SBS_CMD_SPECIFICATIONINFO = 0x1A,
+  SBS_CMD_MANUFACTURER_DATE = 0x1B,
+  SBS_CMD_SERIAL_NUMBER = 0x1C,
+  SBS_CMD_MANUFACTURER_NAME = 0x20,
+  SBS_CMD_DEVICE_NAME = 0x21,
+  SBS_CMD_DEVICE_CHEMISTRY = 0x22,
+  SBS_CMD_MANUFACTURER_DATA = 0x23,
+  SBS_CMD_AUTHENTICATE = 0x2F,
+  SBS_CMD_CELL_VOLTAGE4 = 0x3C,
+  SBS_CMD_CELL_VOLTAGE3 = 0x3D,
+  SBS_CMD_CELL_VOLTAGE2 = 0x3E,
+  SBS_CMD_CELL_VOLTAGE1 = 0x3F,
+  SBS_CMD_BTP_DISCHARGE_SET = 0x4A,
+  SBS_CMD_BTP_CHARGE_SET = 0x4B,
+  SBS_CMD_STATE_OF_HEALTH = 0x4F,
+  SBS_CMD_SAFETY_ALERT = 0x50,
+  SBS_CMD_SAFETY_STATUS = 0x51,
+  SBS_CMD_PF_ALERT = 0x52,
+  SBS_CMD_PF_STATUS = 0x53,
+  SBS_CMD_OPERATION_STATUS = 0x54,
+  SBS_CMD_CHARGING_STATUS = 0x55,
+  SBS_CMD_GAUGING_STATUS = 0x56,
+  SBS_CMD_MANUFACTURING_STATUS = 0x57,
+  SBS_CMD_AFE_REGISTER = 0x58,
+  SBS_CMD_MAX_TURBO_PWR = 0x59,
+  SBS_CMD_SUS_TURBO_PWR = 0x5A,
+  SBS_CMD_TURBO_PACK_R = 0x5B,
+  SBS_CMD_TURBO_SYS_R = 0x5C,
+  SBS_CMD_TURBO_EDV = 0x5D,
+  SBS_CMD_MAX_TURBO_CURR = 0x5E,
+  SBS_CMD_SUS_TURBO_CURR = 0x5F,
+  SBS_CMD_LIFE_TIME_DATA_BLOCK1 = 0x60,
+  SBS_CMD_LIFE_TIME_DATA_BLOCK2 = 0x61,
+  SBS_CMD_LIFE_TIME_DATA_BLOCK3 = 0x62,
+  SBS_CMD_LIFE_TIME_DATA_BLOCK4 = 0x63,
+  SBS_CMD_LIFE_TIME_DATA_BLOCK5 = 0x64,
+  SBS_CMD_MANUFACTURER_INFO = 0x70,
+  SBS_CMD_DA_STATUS1 = 0x71,
+  SBS_CMD_DA_STATUS2 = 0x72,
+  SBS_CMD_GAUGE_STATUS1 = 0x73,
+  SBS_CMD_GAUGE_STATUS2 = 0x74,
+  SBS_CMD_GAUGE_STATUS3 = 0x75,
+  SBS_CMD_CB_STATUS = 0x76,
+  SBS_CMD_STATE_OF_HEALTH2 = 0x77,
+  SBS_CMD_FILTERED_CAPACITY = 0x78,
+
+} sbs_commands;
+
+typedef struct smbus_ops {
+    int8_t (*read_u16)(uint8_t addr, uint8_t reg, uint16_t *buf);
+    int8_t (*write_u16)(uint8_t addr, uint8_t reg, uint16_t val);
+
+    void (*delay_us)(uint32_t us);
+
+} smbus_ops;
+
+typedef struct bq40z50_chip {
+  uint8_t slave_addr;
+  const smbus_ops *smbus;
+} bq40z50_chip;
+
+void bq_init(bq40z50_chip *chip, uint8_t addr, const smbus_ops *ops);
+
+// 读取温度，0.1°C
+int16_t bq_read_temp(bq40z50_chip *chip);
+
+// 电池组电压，mV
+uint16_t bq_read_voltage(bq40z50_chip *chip);
+
+// 当前电流，mA
+int32_t bq_read_current(bq40z50_chip *chip);
+
+// 剩余电量,%
+uint8_t bq_read_RelativeStateOfCharge(bq40z50_chip *chip);
+
+// 电池组总容量，根据配置单位为mAh或cWh
+uint16_t bq_read_FullChargeCapacity(bq40z50_chip *chip);
+
+uint16_t bq_read_BatteryStatus(bq40z50_chip *chip);
+
+#endif
